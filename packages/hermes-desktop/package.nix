@@ -227,8 +227,18 @@ stdenv.mkDerivation {
       cp ${hermes-agent.installStamp} "$appDir/install-stamp.json"
 
       # External Electron points process.resourcesPath at its own installation.
-      substituteInPlace "$appDir/dist/electron-main.mjs" \
-        --replace-fail process.resourcesPath "'$appDir'"
+      # Code splitting can move these references out of the main entry point.
+      patched=0
+      for bundle in "$appDir"/dist/electron-*.mjs; do
+        if [ -f "$bundle" ] && grep -Fq process.resourcesPath "$bundle"; then
+          substituteInPlace "$bundle" --replace-fail process.resourcesPath "'$appDir'"
+          patched=$((patched + 1))
+        fi
+      done
+      if [ "$patched" -eq 0 ]; then
+        echo 'No Electron bundle references process.resourcesPath' >&2
+        exit 1
+      fi
 
       makeWrapper ${lib.getExe electron} $out/bin/hermes-desktop \
         --add-flags "$appDir" \
