@@ -261,15 +261,15 @@ let
     };
   };
 
-  version = "0.23.6";
+  version = "1.0.0";
   # The commit of the tag. Hermes ignores an install stamp without one.
-  rev = "a6d60eda2aa6d0bf59189a79647ca8e35600a141";
+  rev = "2e0157dd930767521e3f9ed1a7f61a7b59a0576d";
 
   src = fetchFromGitHub {
     owner = "NousResearch";
     repo = "hermes-agent";
     tag = "v${version}";
-    hash = "sha256-JBD+DHrGYAkJBwvOeD2qgSGCYfSpTbxHUgYkW1hm+jA=";
+    hash = "sha256-DAvIGKmC5QLYesRq8jNy/gkuBkl+O+XkZoCOc0BXlRo=";
   };
 
   pnpm = callPackage ./pnpm.nix { };
@@ -288,7 +288,7 @@ let
       inherit src pnpm;
       # Do not archive the materialized virtual store and its local bin shims.
       fetcherVersion = 5;
-      hash = "sha256-7tRJBM8xn/wFlDhKu9taq4rEtWp2Gv2RQa6mkdhOr3w=";
+      hash = "sha256-TADQLu5tfnW0OOgeU9kDgjeCpcV2CDHAkbzj6qLFqb8=";
       prePnpmInstall = ''
         export PATH=${nodejs_26}/bin:$PATH
         export NIX_NPM_REGISTRY="''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}"
@@ -324,6 +324,17 @@ let
   };
 
   coreDeps = with python3.pkgs; [
+    # Hermes requires the stable release; nixpkgs currently supplies 0.8.0rc2.
+    (defusedxml.overridePythonAttrs (_: {
+      version = "0.7.1";
+      src = fetchPypi {
+        pname = "defusedxml";
+        version = "0.7.1";
+        hash = "sha256-G7MDLbGFkVti18YgnFqHkr5qMqsv7azITgG1LFGqPmk=";
+      };
+      patches = [ ];
+      doCheck = false;
+    }))
     openai
     qrcode
     certifi
